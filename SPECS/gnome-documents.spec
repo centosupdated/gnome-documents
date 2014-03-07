@@ -2,7 +2,7 @@
 
 Name:           gnome-documents
 Version:        3.8.5
-Release:        1%{?dist}
+Release:        10%{?dist}
 Summary:        A document manager application for GNOME
 
 License:        GPLv2+
@@ -11,6 +11,19 @@ Source0:        http://ftp.acc.umu.se/pub/GNOME/sources/%{name}/3.8/%{name}-%{ve
 
 # https://bugzilla.gnome.org/show_bug.cgi?id=700716
 Patch0:         0001-Support-previewing-of-password-protected-PDFs.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1056032
+Patch1:         0002-Protect-against-spurious-view-as-signals.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1062299
+Patch2:         0003-documents-Miscellaneous-printing-fixes.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1035573
+Patch3:         0004-documents.js-Use-decimal-instead-of-octal-literal.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1062608
+Patch4:         0005-documents-Let-DocCommon-children-indicate-whether-th.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1073383
+Patch5:         0006-places-bookmarks-UTF-8-characters-may-take-more-than.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1030340
+Patch100:       translations.patch
 
 BuildRequires:  autoconf
 BuildRequires:  intltool
@@ -37,6 +50,12 @@ the Documents directory.
 %prep
 %setup -q
 %patch0 -p1
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch100 -p2
 
 %build
 autoreconf -fi
@@ -86,6 +105,41 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_mandir}/man1/gnome-documents.1.gz
 
 %changelog
+* Fri Mar  7 2014 Debarshi Ray <rishi@fedoraproject.org> - 3.8.5-10
+- get_pretty_name mixes up ASCII and UTF8 characters
+  Resolves: #1073383
+
+* Wed Feb 26 2014 Debarshi Ray <rishi@fedoraproject.org> - 3.8.5-9
+- The sharing dialog is Google specific
+  Resolves: #1062608
+
+* Tue Feb 25 2014 Debarshi Ray <rishi@fedoraproject.org> - 3.8.5-8
+- Fix the patch to preview encrypted PDFs
+- Fix the patch to protect against spurious view-as signals
+  Resolves: #959175
+
+* Tue Feb 11 2014 Debarshi Ray <rishi@fedoraproject.org> - 3.8.5-7
+- Use decimal instead of octal literal
+  Resolves: #1035573
+
+* Tue Feb 11 2014 Debarshi Ray <rishi@fedoraproject.org> - 3.8.5-6
+- No indication of a document failing to print
+  Resolves: #162299
+
+* Mon Feb 10 2014 Debarshi Ray <rishi@fedoraproject.org> - 3.8.5-5
+- Protect against spurious changed::view-as signals
+  Resolves: #1056032
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.8.5-4
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.5-3
+- Mass rebuild 2013-12-27
+
+* Wed Dec 11 2013 Matthias Clasen <mclasen@redhat.com> - 3.8.5-2
+- Update translations
+  Resolves: #1030340
+
 * Thu Oct 24 2013 Debarshi Ray <rishi@fedoraproject.org> - 3.8.5-1
 - Update to 3.8.5
 

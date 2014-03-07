@@ -1,0 +1,26 @@
+From b8ac6ab729a20ce5681ceb00c597a2f4e678a968 Mon Sep 17 00:00:00 2001
+From: Colin Walters <walters@verbum.org>
+Date: Thu, 7 Nov 2013 20:23:27 -0500
+Subject: [PATCH] documents.js: Use decimal instead of octal literal
+
+The latter are deprecated and cause gjs to spew.
+---
+ src/documents.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/documents.js b/src/documents.js
+index 422e912..e74cd38 100644
+--- a/src/documents.js
++++ b/src/documents.js
+@@ -770,7 +770,7 @@ const GoogleDocument = new Lang.Class({
+                 let checksum = new GLib.Checksum(GLib.ChecksumType.MD5);
+                 checksum.update(this.uri, -1);
+                 let dirPath = GLib.build_filenamev([GLib.get_user_cache_dir(), "thumbnails", "normal"]);
+-                GLib.mkdir_with_parents(dirPath, 0700);
++                GLib.mkdir_with_parents(dirPath, 448);
+                 let basename = checksum.get_string() + '.png';
+                 let path = GLib.build_filenamev([dirPath, basename])
+ 
+-- 
+1.8.4.2
+
