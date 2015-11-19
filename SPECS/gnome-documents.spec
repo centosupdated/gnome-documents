@@ -1,38 +1,28 @@
-%define evince_version 3.3.92
+%define evince_version 3.13.3
+%define gtk3_version 3.13.2
 
 Name:           gnome-documents
-Version:        3.8.5
-Release:        10%{?dist}
+Version:        3.14.3
+Release:        2%{?dist}
 Summary:        A document manager application for GNOME
 
 License:        GPLv2+
 URL:            https://live.gnome.org/Design/Apps/Documents
-Source0:        http://ftp.acc.umu.se/pub/GNOME/sources/%{name}/3.8/%{name}-%{version}.tar.xz
+Source0:        http://download.gnome.org/sources/%{name}/3.14/%{name}-%{version}.tar.xz
 
-# https://bugzilla.gnome.org/show_bug.cgi?id=700716
-Patch0:         0001-Support-previewing-of-password-protected-PDFs.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1056032
-Patch1:         0002-Protect-against-spurious-view-as-signals.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1062299
-Patch2:         0003-documents-Miscellaneous-printing-fixes.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1035573
-Patch3:         0004-documents.js-Use-decimal-instead-of-octal-literal.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1062608
-Patch4:         0005-documents-Let-DocCommon-children-indicate-whether-th.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1073383
-Patch5:         0006-places-bookmarks-UTF-8-characters-may-take-more-than.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1057160
+Patch0:         gnome-documents-show-a-back-button-while-loading.patch
 
-# https://bugzilla.redhat.com/show_bug.cgi?id=1030340
 Patch100:       translations.patch
 
-BuildRequires:  autoconf
+BuildRequires:  evince-devel >= %{evince_version}
+BuildRequires:  gtk3-devel >= %{gtk3_version}
 BuildRequires:  intltool
 BuildRequires:  libgdata-devel
 BuildRequires:  gnome-desktop3-devel
 BuildRequires:  liboauth-devel
-BuildRequires:  evince-devel >= %{evince_version}
 BuildRequires:  gnome-online-accounts-devel
-BuildRequires:  tracker-devel
+BuildRequires:  tracker-devel >= 0.17.0
 BuildRequires:  desktop-file-utils
 BuildRequires:  gjs-devel
 BuildRequires:  libzapojit-devel
@@ -42,6 +32,10 @@ BuildRequires:  inkscape
 BuildRequires:  poppler-utils
 BuildRequires:  docbook-style-xsl
 
+Requires:       evince-libs%{?_isa} >= %{evince_version}
+Requires:       gtk3%{?_isa} >= %{gtk3_version}
+Requires:       gnome-online-miners
+
 %description
 gnome-documents is a document manager application for GNOME,
 aiming to be a simple and elegant replacement for using Files to show
@@ -49,26 +43,18 @@ the Documents directory.
 
 %prep
 %setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch100 -p2
+%patch0 -p1 -b .back-button-loading
+%patch100 -p1 -b .translations
 
 %build
-autoreconf -fi
-intltoolize --automake -f
-
 %configure --disable-static --enable-getting-started
 make %{?_smp_mflags}
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
 find $RPM_BUILD_ROOT -name '*.la' -exec rm -f {} ';'
-desktop-file-validate $RPM_BUILD_ROOT/%{_datadir}/applications/%{name}.desktop
-%find_lang %{name}
+desktop-file-validate $RPM_BUILD_ROOT/%{_datadir}/applications/org.gnome.Documents.desktop
+%find_lang %{name} --with-gnome
 
 
 %post
@@ -92,19 +78,32 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %doc README AUTHORS NEWS TODO COPYING
 %{_datadir}/%{name}
 %{_bindir}/%{name}
-%{_libexecdir}/*
+%{_datadir}/appdata/org.gnome.Documents.appdata.xml
 %{_datadir}/dbus-1/services/*
 %{_datadir}/glib-2.0/schemas/*
 %{_datadir}/applications/*
 %{_datadir}/icons/hicolor/*/apps/gnome-documents.png
 %{_libdir}/gnome-documents/
+%{_mandir}/man1/%{name}.1.gz
 # co-own these directories
 %dir %{_datadir}/gnome-shell
 %dir %{_datadir}/gnome-shell/search-providers
-%{_datadir}/gnome-shell/search-providers/gnome-documents-search-provider.ini
-%{_mandir}/man1/gnome-documents.1.gz
+%{_datadir}/gnome-shell/search-providers/org.gnome.Documents.search-provider.ini
 
 %changelog
+* Wed May 20 2015 Debarshi Ray <rishi@fedoraproject.org> - 3.14.3-2
+- Show a back button when loading
+  Resolves: #1057160
+
+* Fri May 15 2015 Debarshi Ray <rishi@fedoraproject.org> - 3.14.3-1
+- Update to 3.14.3
+  Update translations
+  Resolves: #1174601
+
+* Mon Mar 23 2015 Richard Hughes <rhughes@redhat.com> - 3.14.2-1
+- Update to 3.14.2
+  Resolves: #1174601
+
 * Fri Mar  7 2014 Debarshi Ray <rishi@fedoraproject.org> - 3.8.5-10
 - get_pretty_name mixes up ASCII and UTF8 characters
   Resolves: #1073383
