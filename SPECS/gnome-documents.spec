@@ -3,7 +3,7 @@
 
 Name:           gnome-documents
 Version:        3.14.3
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        A document manager application for GNOME
 
 License:        GPLv2+
@@ -12,6 +12,8 @@ Source0:        http://download.gnome.org/sources/%{name}/3.14/%{name}-%{version
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1057160
 Patch0:         gnome-documents-show-a-back-button-while-loading.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=958690
+Patch1:         gnome-documents-prevent-nested-collections.patch
 
 Patch100:       translations.patch
 
@@ -44,6 +46,7 @@ the Documents directory.
 %prep
 %setup -q
 %patch0 -p1 -b .back-button-loading
+%patch1 -p1 -b .nested-collections
 %patch100 -p1 -b .translations
 
 %build
@@ -91,6 +94,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_datadir}/gnome-shell/search-providers/org.gnome.Documents.search-provider.ini
 
 %changelog
+* Wed Jun 15 2016 Debarshi Ray <rishi@fedoraproject.org> - 3.14.3-3
+- Prevent nested collections
+  Resolves: #958690
+
 * Wed May 20 2015 Debarshi Ray <rishi@fedoraproject.org> - 3.14.3-2
 - Show a back button when loading
   Resolves: #1057160
